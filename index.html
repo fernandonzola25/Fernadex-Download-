@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Fernadex Downloader | Profissional</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700;14..32,800&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background: #050816;
+            color: #f0f3ff;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Animated gradient background + floating orbs */
+        .background-animation {
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            z-index: -2;
+            top: 0;
+            left: 0;
+            background: radial-gradient(circle at 10% 20%, rgba(10, 15, 30, 1) 0%, rgba(5, 8, 22, 1) 100%);
+        }
+
+        .gradient-mesh {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at 70% 30%, rgba(0, 225, 255, 0.08) 0%, rgba(255, 0, 234, 0.05) 60%, transparent 90%);
+            z-index: -1;
+        }
+
+        .circle {
+            position: absolute;
+            border-radius: 50%;
+            background: rgba(0, 255, 255, 0.1);
+            animation: float 20s infinite alternate ease-in-out;
+            filter: blur(45px);
+        }
+
+        .circle:nth-child(1) {
+            width: 280px;
+            height: 280px;
+            left: -5%;
+            top: 15%;
+            background: rgba(0, 200, 255, 0.2);
+            animation-duration: 25s;
+        }
+
+        .circle:nth-child(2) {
+            width: 340px;
+            height: 340px;
+            right: -8%;
+            bottom: 10%;
+            background: rgba(255, 0, 200, 0.15);
+            animation-duration: 28s;
+        }
+
+        .circle:nth-child(3) {
+            width: 210px;
+            height: 210px;
+            left: 30%;
+            bottom: 25%;
+            background: rgba(0, 100, 255, 0.2);
+            animation-duration: 18s;
+        }
+
+        @keyframes float {
+            0% { transform: translateY(0px) translateX(0px) scale(1); }
+            100% { transform: translateY(-60px) translateX(30px) scale(1.1); }
+        }
+
+        /* layout principal */
+        .app-wrapper {
+            max-width: 1300px;
+            margin: 0 auto;
+            padding: 25px 30px 50px;
+            position: relative;
+            z-index: 2;
+        }
+
+        /* header com logo refinada */
+        header {
+            text-align: center;
+            margin-bottom: 35px;
+        }
+
+        .logo {
+            font-size: 48px;
+            font-weight: 800;
+            background: linear-gradient(135deg, #00f2fe, #ff00cc, #ffea00);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: -0.5px;
+            margin-bottom: 12px;
+        }
+
+        .subtitle {
+            color: #9ca3cf;
+            font-size: 1rem;
+            max-width: 650px;
+            margin: 0 auto;
+            line-height: 1.6;
+        }
+
+        /* Abas modernas */
+        .tabs-container {
+            display: flex;
+            gap: 12px;
+            background: rgba(15, 20, 40, 0.6);
+            backdrop-filter: blur(12px);
+            border-radius: 60px;
+            padding: 8px;
+            margin: 20px 0 35px;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            width: fit-content;
+        }
+
+        .tab-btn {
+            background: transparent;
+            border: none;
+            padding: 12px 32px;
+            border-radius: 40px;
+            font-weight: 600;
+            font-size: 1rem;
+            color: #b9c3e6;
+            cursor: pointer;
+            transition: 0.25s ease;
+            letter-spacing: -0.2px;
+            backdrop-filter: blur(4px);
+        }
+
+        .tab-btn.active {
+            background: linear-gradient(115deg, #ffffff15, #ffffff08);
+            color: white;
+            box-shadow: 0 0 12px rgba(0, 230, 255, 0.3);
+            border: 0.5px solid rgba(255,255,255,0.25);
+        }
+
+        .tab-btn:hover:not(.active) {
+            color: white;
+            background: rgba(255,255,255,0.08);
+        }
+
+        /* painéis */
+        .tab-pane {
+            display: none;
+            animation: fadeSlide 0.3s ease-out;
+        }
+
+        .tab-pane.active-pane {
+            display: block;
+        }
+
+        @keyframes fadeSlide {
+            from {
+                opacity: 0;
+                transform: translateY(8px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* cards, inputs, professional */
+        .download-card {
+            background: rgba(18, 25, 55, 0.65);
+            backdrop-filter: blur(14px);
+            border: 1px solid rgba(80, 150, 255, 0.25);
+            border-radius: 36px;
+            padding: 40px;
+            box-shadow: 0 20px 40px -12px rgba(0,0,0,0.5);
+            margin-bottom: 50px;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 18px;
+            flex-wrap: wrap;
+            margin-top: 20px;
+        }
+
+        .input-group input, .input-group select {
+            flex: 1;
+            min-width: 240px;
+            padding: 16px 22px;
+            border-radius: 60px;
+            background: rgba(10, 15, 30, 0.8);
+            border: 1px solid rgba(255,255,255,0.2);
+            color: white;
+            font-size: 0.95rem;
+            outline: none;
+            transition: 0.2s;
+        }
+
+        .input-group input:focus, .input-group select:focus {
+            border-color: #00e0ff;
+            box-shadow: 0 0 10px rgba(0,224,255,0.3);
+        }
+
+        .btn-download {
+            background: linear-gradient(100deg, #0077ff, #b200ff);
+            border: none;
+            padding: 16px 38px;
+            border-radius: 60px;
+            font-weight: 700;
+            color: white;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: 0.2s;
+            box-shadow: 0 5px 12px rgba(0,0,0,0.3);
+        }
+
+        .btn-download:hover {
+            transform: scale(1.02);
+            box-shadow: 0 10px 24px rgba(0,150,255,0.4);
+            background: linear-gradient(100deg, #1a88ff, #c515ff);
+        }
+
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+            gap: 28px;
+            margin: 55px 0 30px;
+        }
+
+        .feature-card {
+            background: rgba(12, 18, 40, 0.7);
+            backdrop-filter: blur(8px);
+            border-radius: 28px;
+            padding: 30px 24px;
+            border: 1px solid rgba(0, 200, 255, 0.2);
+            transition: all 0.25s;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-6px);
+            border-color: rgba(0, 230, 255, 0.5);
+            background: rgba(20, 30, 60, 0.75);
+        }
+
+        .feature-card h3 {
+            font-size: 1.6rem;
+            font-weight: 600;
+            margin-bottom: 15px;
+            background: linear-gradient(120deg, #a0f0ff, #ffb3ff);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        /* TAB PESQUISAS - Lista de resultados */
+        .search-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            flex-wrap: wrap;
+            margin-bottom: 30px;
+        }
+
+        .result-stats {
+            font-size: 0.85rem;
+            background: #0f142eb3;
+            padding: 8px 18px;
+            border-radius: 40px;
+        }
+
+        .search-results-list {
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+
+        .result-item {
+            background: rgba(10, 18, 38, 0.7);
+            backdrop-filter: blur(8px);
+            border-radius: 24px;
+            padding: 18px 24px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 16px;
+            border: 1px solid rgba(255,255,255,0.1);
+            transition: 0.2s;
+        }
+
+        .result-item:hover {
+            background: rgba(20, 35, 65, 0.85);
+            border-color: #00c8ff80;
+        }
+
+        .item-info {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            flex: 3;
+        }
+
+        .item-title {
+            font-weight: 700;
+            font-size: 1.1rem;
+            letter-spacing: -0.2px;
+            color: #eef3ff;
+        }
+
+        .item-meta {
+            font-size: 0.75rem;
+            color: #88a2e0;
+            display: flex;
+            gap: 20px;
+        }
+
+        .item-actions {
+            display: flex;
+            gap: 12px;
+        }
+
+        .btn-sm {
+            background: rgba(0, 150, 255, 0.2);
+            border: 1px solid rgba(0,200,255,0.4);
+            padding: 8px 20px;
+            border-radius: 40px;
+            font-weight: 500;
+            font-size: 0.8rem;
+            color: white;
+            cursor: pointer;
+            transition: 0.15s;
+        }
+
+        .btn-sm:hover {
+            background: #0077ff;
+            border-color: white;
+        }
+
+        .empty-results {
+            text-align: center;
+            padding: 60px 20px;
+            background: rgba(255,255,255,0.02);
+            border-radius: 48px;
+            color: #7f8bb3;
+        }
+
+        /* seções legais */
+        .legal-section {
+            margin-top: 70px;
+            background: rgba(0, 0, 0, 0.35);
+            border-radius: 32px;
+            padding: 28px 32px;
+            border: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .legal-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 40px;
+            justify-content: space-between;
+        }
+
+        .legal-block {
+            flex: 1;
+            min-width: 240px;
+        }
+
+        .legal-block h4 {
+            font-size: 1.4rem;
+            font-weight: 600;
+            margin-bottom: 18px;
+            color: #80d4ff;
+        }
+
+        .legal-block p {
+            font-size: 0.85rem;
+            line-height: 1.6;
+            color: #b3c3f0;
+            margin-bottom: 14px;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 50px;
+            padding-top: 25px;
+            border-top: 1px solid rgba(255,255,255,0.1);
+            font-size: 0.8rem;
+            color: #8e9ac9;
+        }
+
+        @media (max-width: 720px) {
+            .app-wrapper {
+                padding: 20px 20px 40px;
+            }
+            .download-card {
+                padding: 28px;
+            }
+            .tabs-container {
+                width: 100%;
+                justify-content: center;
+            }
+            .tab-btn {
+                padding: 10px 20px;
+                font-size: 0.9rem;
+            }
+        }
+    </style>
+</head>
+<body>
+<div class="background-animation"></div>
+<div class="gradient-mesh"></div>
+<div class="circle"></div>
+<div class="circle"></div>
+<div class="circle"></div>
+
+<div class="app-wrapper">
+    <header>
+        <div class="logo">Fernadex Downloader</div>
+        <div class="subtitle">Experiência profissional em downloads com visual imersivo e gerenciamento de pesquisas</div>
+    </header>
+
+    <!-- Abas modernas -->
+    <div class="tabs-container">
+        <button class="tab-btn active" data-tab="home">🏠 Início</button>
+        <button class="tab-btn" data-tab="library">📋 Pesquisas / Meus Itens</button>
+    </div>
+
+    <!-- ABA INÍCIO -->
+    <div id="homePane" class="tab-pane active-pane">
+        <div class="download-card">
+            <h2 style="font-size: 1.9rem; margin-bottom: 12px; font-weight: 600;">⚡ Baixar conteúdo agora</h2>
+            <p style="color: #b9c5f0; margin-bottom: 20px;">Insira o link de qualquer vídeo ou música e escolha a qualidade desejada</p>
+            <div class="input-group">
+                <input type="text" id="mediaUrl" placeholder="https://exemplo.com/video-musica" value="https://sample.com/awesome-track">
+                <select id="formatSelect">
+                    <option value="MP3 - Alta Qualidade (320kbps)">🎵 MP3 - Música (320kbps)</option>
+                    <option value="MP4 - HD 720p">🎬 MP4 - HD 720p</option>
+                    <option value="MP4 - Full HD 1080p">📀 Vídeo Full HD 1080p</option>
+                    <option value="MP4 - 4K Ultra">✨ 4K Ultra</option>
+                </select>
+                <button class="btn-download" id="downloadActionBtn">📥 Baixar agora</button>
+            </div>
+            <p style="font-size: 0.7rem; margin-top: 20px; color: #6c7db0;">🔒 Downloads seguros — apenas para uso pessoal responsável</p>
+        </div>
+
+        <!-- Features cards -->
+        <div class="features-grid">
+            <div class="feature-card">
+                <h3>🚀 Turbo Speed</h3>
+                <p>Múltiplas conexões simultâneas para downloads ultrarrápidos sem perder estabilidade.</p>
+            </div>
+            <div class="feature-card">
+                <h3>📀 Qualidade Impecável</h3>
+                <p>Suporte a MP3 320kbps, 4K e conversão inteligente mantendo a máxima fidelidade.</p>
+            </div>
+            <div class="feature-card">
+                <h3>🎛️ Organização Inteligente</h3>
+                <p>Histórico de pesquisas e downloads na aba "Pesquisas" — tudo centralizado.</p>
+            </div>
+        </div>
+
+        <!-- Seção informativa ética e profissional -->
+        <div class="legal-section">
+            <div class="legal-grid">
+                <div class="legal-block">
+                    <h4>🔐 Política de Privacidade</h4>
+                    <p>A Fernadex não coleta dados pessoais sensíveis. Respeitamos sua navegação e armazenamos apenas histórico local de downloads para sua conveniência. Nunca compartilhamos informações com terceiros.</p>
+                </div>
+                <div class="legal-block">
+                    <h4>⚖️ Termos de Responsabilidade</h4>
+                    <p>Este aplicativo é uma ferramenta técnica. O usuário é responsável pelo conteúdo baixado, respeitando direitos autorais. Não incentivamos pirataria. Use apenas para mídias com permissão ou domínio público.</p>
+                </div>
+                <div class="legal-block">
+                    <h4>💡 Uso Ético</h4>
+                    <p>Baixe apenas conteúdos que você possui autorização ou sob licença creative commons. A plataforma não armazena arquivos ilegais.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ABA PESQUISAS (Biblioteca de itens baixados/pesquisados) -->
+    <div id="libraryPane" class="tab-pane">
+        <div class="search-header">
+            <h2 style="font-weight: 600; font-size: 1.8rem;">📚 Meus Downloads & Pesquisas</h2>
+            <div class="result-stats" id="resultsCount">Nenhum item registrado</div>
+        </div>
+        <div id="searchResultsContainer" class="search-results-list">
+            <!-- Os registros serão inseridos via JS dinâmico -->
+            <div class="empty-results">✨ Nenhuma pesquisa ou download registrado. Volte à aba Início e faça seu primeiro download!</div>
+        </div>
+        <div style="display: flex; justify-content: flex-end; margin-top: 25px;">
+            <button id="clearHistoryBtn" class="btn-sm" style="background:#1a1f38; border-color:#ff5e7c;">🗑️ Limpar histórico</button>
+        </div>
+        <p style="font-size: 0.75rem; margin-top: 22px; color:#6d7eb0; text-align: center;">* Cada download simulado é registrado aqui para fácil acesso. Clique em "Baixar" novamente para simular re-download.</p>
+    </div>
+
+    <footer>
+        <span>Desenvolvido por <strong class="footer-name" style="color:#00e1ff;">fernadex</strong> © 2026 — Tecnologia, inovação e design profissional</span>
+    </footer>
+</div>
+
+<script>
+    // Simulação de base de dados de histórico de downloads/pesquisas
+    // Cada item representa um registro com título, formato, link, timestamp
+    let historyItems = [];
+
+    // Função auxiliar para gerar timestamp legível
+    function getCurrentTimestamp() {
+        return new Date().toLocaleString('pt-BR');
+    }
+
+    // Simular extração de título baseado na URL ou conteúdo
+    function extractTitleFromUrl(url, formatOption) {
+        // Limpeza básica e título mock realista
+        if (!url || url.trim() === "") return "Link sem descrição";
+        let cleanUrl = url.trim();
+        // simular domínio conhecido
+        if (cleanUrl.includes("youtube") || cleanUrl.includes("youtu.be")) return "Vídeo YouTube (mídia extraída)";
+        if (cleanUrl.includes("soundcloud")) return "Faixa SoundCloud";
+        if (cleanUrl.includes("vimeo")) return "Vídeo Vimeo Pro";
+        if (cleanUrl.includes("sample.com")) return "Demonstração - Áudio Premium";
+        if (cleanUrl.includes("spotify")) return "Música Spotify Preview";
+        // Título genérico criativo
+        const domainMatch = cleanUrl.match(/^(?:https?:\/\/)?([^\/]+)/i);
+        const domain = domainMatch ? domainMatch[1] : "conteúdo";
+        const formatType = formatOption.includes("MP3") ? "Áudio" : "Vídeo";
+        return `${formatType} de ${domain} - ${new Date().toLocaleTimeString()}`;
+    }
+
+    // Atualizar a interface da aba "Pesquisas" com todos os itens
+    function renderHistoryPane() {
+        const container = document.getElementById('searchResultsContainer');
+        const countSpan = document.getElementById('resultsCount');
+        if (!container) return;
+
+        if (historyItems.length === 0) {
+            container.innerHTML = `<div class="empty-results">📭 Nenhuma pesquisa ou download registrado. Volte à aba Início e faça seu primeiro download!</div>`;
+            if (countSpan) countSpan.innerText = `0 itens no histórico`;
+            return;
+        }
+
+        let itemsHtml = '';
+        historyItems.forEach((item, index) => {
+            itemsHtml += `
+                <div class="result-item" data-idx="${index}">
+                    <div class="item-info">
+                        <div class="item-title">🎵 ${escapeHtml(item.title)}</div>
+                        <div class="item-meta">
+                            <span>📀 Formato: ${item.format}</span>
+                            <span>🔗 Link: ${truncateUrl(item.url, 45)}</span>
+                            <span>🕒 ${item.timestamp}</span>
+                        </div>
+                    </div>
+                    <div class="item-actions">
+                        <button class="btn-sm reDownloadBtn" data-url="${escapeHtml(item.url)}" data-format="${escapeHtml(item.format)}">⬇️ Baixar novamente</button>
+                    </div>
+                </div>
+            `;
+        });
+        container.innerHTML = itemsHtml;
+        if (countSpan) countSpan.innerText = `${historyItems.length} item(ns) no histórico`;
+
+        // Adicionar eventos aos botões "Baixar novamente"
+        document.querySelectorAll('.reDownloadBtn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                const url = btn.getAttribute('data-url');
+                const format = btn.getAttribute('data-format');
+                if (url && format) {
+                    simulateDownloadAndSave(url, format, true); // true = re-download (silencioso ao duplicar histórico? não cria duplicado se já existir? melhor criar novo registro para manter rastreabilidade, mas mantemos padrão: registra novo pois usuário quer baixar de novo)
+                    // Lógica padrão: re-baixar adiciona uma nova entrada (como se fizesse novo download)
+                    showToast(`Re-download iniciado: ${format}`);
+                }
+            });
+        });
+    }
+
+    // Pequeno helper para escapar HTML
+    function escapeHtml(str) {
+        if (!str) return '';
+        return str.replace(/[&<>]/g, function(m) {
+            if (m === '&') return '&amp;';
+            if (m === '<') return '&lt;';
+            if (m === '>') return '&gt;';
+            return m;
+        }).replace(/[\uD800-\uDBFF][\uDC00-\uDFFF]/g, function(c) {
+            return c;
+        });
+    }
+
+    function truncateUrl(url, maxLen) {
+        if (!url) return '';
+        return url.length > maxLen ? url.substring(0, maxLen) + '…' : url;
+    }
+
+    // Função central de download (simulação profissional + salvar no histórico)
+    function simulateDownloadAndSave(url, formatOption, silentToast = false) {
+        if (!url || url.trim() === "") {
+            alert("❌ Por favor, insira um link válido antes de baixar.");
+            return false;
+        }
+
+        const fullUrl = url.trim();
+        const selectedFormat = formatOption;
+        // Gerar título realista baseado na URL e formato
+        let title = extractTitleFromUrl(fullUrl, selectedFormat);
+        
+        // Criar objeto do histórico
+        const newItem = {
+            id: Date.now() + Math.random(),
+            title: title,
+            format: selectedFormat,
+            url: fullUrl,
+            timestamp: getCurrentTimestamp(),
+        };
+        
+        // Adicionar ao histórico (no início para aparecer topo)
+        historyItems.unshift(newItem);
+        
+        // Manter limite opcional de 50 itens para performance
+        if (historyItems.length > 50) historyItems.pop();
+        
+        // Salvar no localStorage para persistência (experiência profissional)
+        try {
+            localStorage.setItem('fernadex_history', JSON.stringify(historyItems));
+        } catch(e) { console.warn(e); }
+        
+        // Atualizar a aba de pesquisas se ela estiver visível OU renderizar em segundo plano
+        renderHistoryPane();
+        
+        // Notificação
+        if (!silentToast) {
+            // Simular um alerta mais elegante? Criamos um mini toast notification
+            showToast(`✅ Download iniciado: "${title}" (${selectedFormat})`);
+        } else {
+            showToast(`♻️ Download repetido: ${title}`);
+        }
+        
+        // Adicional: se o usuário estiver na aba "library" e tiver alterações já refletidas
+        return true;
+    }
+
+    // Função simples de toast estilizado (modal leve)
+    function showToast(message) {
+        // Criar elemento toast se não existir
+        let toast = document.getElementById('dynamicToast');
+        if (!toast) {
+            toast = document.createElement('div');
+            toast.id = 'dynamicToast';
+            toast.style.position = 'fixed';
+            toast.style.bottom = '30px';
+            toast.style.left = '50%';
+            toast.style.transform = 'translateX(-50%)';
+            toast.style.backgroundColor = '#0e1a2fe6';
+            toast.style.backdropFilter = 'blur(16px)';
+            toast.style.color = '#c3e2ff';
+            toast.style.padding = '12px 28px';
+            toast.style.borderRadius = '60px';
+            toast.style.fontWeight = '500';
+            toast.style.fontSize = '0.85rem';
+            toast.style.border = '1px solid #30ccff80';
+            toast.style.zIndex = '9999';
+            toast.style.boxShadow = '0 8px 20px rgba(0,0,0,0.3)';
+            toast.style.pointerEvents = 'none';
+            toast.style.fontFamily = 'Inter, sans-serif';
+            document.body.appendChild(toast);
+        }
+        toast.textContent = message;
+        toast.style.opacity = '1';
+        clearTimeout(window.toastTimeout);
+        window.toastTimeout = setTimeout(() => {
+            toast.style.opacity = '0';
+            setTimeout(() => {
+                if (toast.parentNode) toast.remove();
+            }, 300);
+        }, 2800);
+    }
+
+    // Carregar histórico do localStorage ao iniciar
+    function loadHistoryFromStorage() {
+        const stored = localStorage.getItem('fernadex_history');
+        if (stored) {
+            try {
+                const parsed = JSON.parse(stored);
+                if (Array.isArray(parsed)) {
+                    historyItems = parsed.slice(0, 50);
+                }
+            } catch(e) {}
+        }
+        renderHistoryPane();
+    }
+
+    // Limpar histórico
+    function clearHistory() {
+        if (confirm("Tem certeza que deseja limpar todo o histórico de pesquisas e downloads?")) {
+            historyItems = [];
+            localStorage.removeItem('fernadex_history');
+            renderHistoryPane();
+            showToast("🧹 Histórico limpo com sucesso.");
+        }
+    }
+
+    // Evento de download via botão principal da aba home
+    function handleMainDownload() {
+        const urlInput = document.getElementById('mediaUrl');
+        const formatSelect = document.getElementById('formatSelect');
+        if (!urlInput || !formatSelect) return;
+        const url = urlInput.value;
+        const format = formatSelect.value;
+        if (!url || url.trim() === "") {
+            alert("Por favor, digite um link válido.");
+            return;
+        }
+        simulateDownloadAndSave(url, format, false);
+        // pequeno detalhe: podemos também dar um foco na aba de pesquisas opcional? não, apenas mantemos
+    }
+
+    // Controle das abas
+    function initTabs() {
+        const homeBtn = document.querySelector('[data-tab="home"]');
+        const libraryBtn = document.querySelector('[data-tab="library"]');
+        const homePane = document.getElementById('homePane');
+        const libraryPane = document.getElementById('libraryPane');
+
+        function setActive(activeId) {
+            homeBtn.classList.remove('active');
+            libraryBtn.classList.remove('active');
+            homePane.classList.remove('active-pane');
+            libraryPane.classList.remove('active-pane');
+            if (activeId === 'home') {
+                homeBtn.classList.add('active');
+                homePane.classList.add('active-pane');
+            } else {
+                libraryBtn.classList.add('active');
+                libraryPane.classList.add('active-pane');
+                // Ao abrir aba de pesquisas, garantir que a lista esteja atualizada
+                renderHistoryPane();
+            }
+        }
+
+        homeBtn.addEventListener('click', () => setActive('home'));
+        libraryBtn.addEventListener('click', () => setActive('library'));
+    }
+
+    // Configurar eventos
+    document.addEventListener('DOMContentLoaded', () => {
+        initTabs();
+        loadHistoryFromStorage();
+        const downloadBtn = document.getElementById('downloadActionBtn');
+        if (downloadBtn) downloadBtn.addEventListener('click', handleMainDownload);
+        const clearBtn = document.getElementById('clearHistoryBtn');
+        if (clearBtn) clearBtn.addEventListener('click', clearHistory);
+    });
+</script>
+</body>
+</html>
